@@ -17,16 +17,17 @@
   */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
-#include <string.h>
 #include "main.h"
 #include "dma.h"
+#include "i2c.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <string.h>
+#include "MY_sys.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -61,15 +62,76 @@ void SystemClock_Config(void);
 
 /* USER CODE END 0 */
 
-/**
-  * @brief  The application entry point.
-  * @retval int
-  */
+///**
+//  * @brief  The application entry point.
+//  * @retval int
+//  */
+//int main(void)
+//{
+
+//  /* USER CODE BEGIN 1 */
+
+//  /* USER CODE END 1 */
+
+//  /* MCU Configuration--------------------------------------------------------*/
+
+//  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+//  HAL_Init();
+
+//  /* USER CODE BEGIN Init */
+
+//  /* USER CODE END Init */
+
+//  /* Configure the system clock */
+//  SystemClock_Config();
+
+//  /* USER CODE BEGIN SysInit */
+
+//  /* USER CODE END SysInit */
+
+//  /* Initialize all configured peripherals */
+//  MX_GPIO_Init();
+//  MX_DMA_Init();
+//  MX_TIM1_Init();
+//  MX_USART1_UART_Init();
+//  MX_I2C1_Init();
+//  /* USER CODE BEGIN 2 */
+//	TIM1->PSC = 168;//VOFA上位机观测，开启
+//	TIM1->ARR = 1000;
+//	TIM1->CCR1 = 500;
+//	TIM1->CCR2 = 800;
+//	TIM1->CCR3 = 100;
+//	HAL_TIM_Base_Start(&htim1);
+//	HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_1);
+//	HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_2);
+//	HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_3);
+//	HAL_TIMEx_PWMN_Start(&htim1,TIM_CHANNEL_1);
+//	HAL_TIMEx_PWMN_Start(&htim1,TIM_CHANNEL_2);
+//	HAL_TIMEx_PWMN_Start(&htim1,TIM_CHANNEL_3);
+//	
+//  /* USER CODE END 2 */
+
+//  /* Infinite loop */
+//  /* USER CODE BEGIN WHILE */
+//  while (1)
+//  {
+//    /* USER CODE END WHILE */
+
+//    /* USER CODE BEGIN 3 */
+//      printf("OK\r\n");
+//      
+//  }
+//  /* USER CODE END 3 */
+//}
+
+
+
+
 int main(void)
 {
+
   /* USER CODE BEGIN 1 */
-	float temp[3];
-	uint8_t TempData[16];
+
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -90,64 +152,26 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_I2C1_Init();
   MX_DMA_Init();
-  MX_TIM1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-	TIM1->PSC = 168000;//VOFA上位机观测，开启
-	TIM1->ARR = 1000;
-	TIM1->CCR1 = 500;
-	TIM1->CCR2 = 50;
-	TIM1->CCR3 = 100;
-	HAL_TIM_Base_Start(&htim1);
-	HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_1);
-	HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_2);
-	HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_3);
-	HAL_TIMEx_PWMN_Start(&htim1,TIM_CHANNEL_1);
-	HAL_TIMEx_PWMN_Start(&htim1,TIM_CHANNEL_2);
-	HAL_TIMEx_PWMN_Start(&htim1,TIM_CHANNEL_3);
-	
+  AS5600_init();
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while (1)
-  {
+    while(1) {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-		if((GPIOA->IDR & GPIO_PIN_7) != 0)
-		{
-			temp[0]=1.0f;
-		}else
-		{
-			temp[0]=0.0f;
-		}
-		if((GPIOB->IDR & GPIO_PIN_0) != 0)
-		{
-			temp[1]=3.0f;
-		}else
-		{
-			temp[1]=2.0f;
-		}
-		if((GPIOB->IDR & GPIO_PIN_1) != 0)
-		{
-			temp[2]=5.0f;
-		}else
-		{
-			temp[2]=4.0f;
-		}
-		 TempData[12] = 0x00;//写入结尾数据
-    TempData[13] = 0x00;
-    TempData[14] = 0x80;
-    TempData[15] = 0x7f;
-
-		memcpy(TempData,(uint8_t*)temp,sizeof(temp));
-//		HAL_UART_Transmit(&huart1, (uint8_t *)TempData, 16, 100);
-		HAL_UART_Transmit_DMA(&huart1, (uint8_t *)TempData, 16);
-  }
+        float A = GetAngle_NoTrack();
+        printf("%f\r\n",A);
+    }
   /* USER CODE END 3 */
 }
+
 
 
 /**

@@ -27,11 +27,14 @@ Project File Date:  07/12/2025
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 7 (build 960)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
 Build target 'MY_foc'
-compiling main.c...
+compiling AS5600.c...
+..\ALG\AS5600.c(86): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+  	if(dt < 0.0001) dt = 10000;
+..\ALG\AS5600.c: 1 warning, 0 errors
 linking...
-Program Size: Code=8990 RO-data=458 RW-data=16 ZI-data=1872  
+Program Size: Code=11664 RO-data=456 RW-data=44 ZI-data=1276  
 FromELF: creating hex file...
-"MY_foc\MY_foc.axf" - 0 Error(s), 0 Warning(s).
+"MY_foc\MY_foc.axf" - 0 Error(s), 1 Warning(s).
 
 <h2>Software Packages used:</h2>
 

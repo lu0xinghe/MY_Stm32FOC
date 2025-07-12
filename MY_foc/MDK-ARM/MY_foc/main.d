@@ -1,5 +1,4 @@
 my_foc\main.o: ../Core/Src/main.c
-my_foc\main.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 my_foc\main.o: ../Core/Inc/main.h
 my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 my_foc\main.o: ../Core/Inc/stm32f4xx_hal_conf.h
@@ -27,12 +26,18 @@ my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h
 my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_flash.h
 my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_flash_ex.h
 my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_flash_ramfunc.h
+my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h
+my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c_ex.h
 my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr.h
 my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h
 my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 my_foc\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 my_foc\main.o: ../Core/Inc/dma.h
+my_foc\main.o: ../Core/Inc/i2c.h
 my_foc\main.o: ../Core/Inc/tim.h
 my_foc\main.o: ../Core/Inc/usart.h
 my_foc\main.o: ../Core/Inc/gpio.h
+my_foc\main.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+my_foc\main.o: ../ALG/MY_sys.h
+my_foc\main.o: ../ALG/AS5600.h
