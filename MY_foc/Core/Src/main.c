@@ -33,6 +33,7 @@
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
 float Time=0;
+float T;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -105,18 +106,25 @@ int main(void)
   FOC_calibration_Eangle();
   offset(ADC_value);
   int i=0;
+  
+  float last_time;
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while(1) {
+  while(1) {       
+      
+      T=Time - last_time;
+      last_time = Time;
       getPhaseCurrents();
-      FOC_act(0,3,_electricalAngle());
+      FOC_act(0,6, Time*6.28);     
       i++;
-      if(i==10){
-      printf("%f,%f,%f,%f,",zero_electric_angle,GetAngle(),ADC_value[1],ADC_value[2]);
-      printf("%d,%d,%d\r\n",TIM1->CCR1,TIM1->CCR2,TIM1->CCR3);
+      if(i==1000){
+          printf("%f,",T);
+      printf("%f,%f,%f,%f,",GetVelocity(),GetAngle(),ADC_value[0],ADC_value[1]);
+      printf("%f,%d,%d\r\n",ADC_value[2],TIM1->CCR2,TIM1->CCR3);
       i=0;} 
+      
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -127,7 +135,7 @@ int main(void)
 
 /**
   * @brief System Clock Configuration
-  * @retval None                                                       0
+  * @retval None
   */
 void SystemClock_Config(void)
 {
@@ -176,7 +184,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     
     if (htim == (&htim2))
     {
-        Time+=0.001f;
+        Time+=0.0001f;
     }
 }
 /* USER CODE END 4 */

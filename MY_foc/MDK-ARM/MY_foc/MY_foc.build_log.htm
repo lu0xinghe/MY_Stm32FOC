@@ -27,7 +27,14 @@ Project File Date:  07/13/2025
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 7 (build 960)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
 Build target 'MY_foc'
-"MY_foc\MY_foc.axf" - 0 Error(s), 0 Warning(s).
+compiling main.c...
+../Core/Src/main.c(120): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+        FOC_act(0,6, Time*6.28);     
+../Core/Src/main.c: 1 warning, 0 errors
+linking...
+Program Size: Code=21932 RO-data=748 RW-data=148 ZI-data=1636  
+FromELF: creating hex file...
+"MY_foc\MY_foc.axf" - 0 Error(s), 1 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -51,7 +58,7 @@ Package Vendor: Keil
 
    * Component: ARM::CMSIS:CORE:5.5.0
       Include file:  CMSIS\Core\Include\tz_context.h
-Build Time Elapsed:  00:00:00
+Build Time Elapsed:  00:00:05
 </pre>
 </body>
 </html>
