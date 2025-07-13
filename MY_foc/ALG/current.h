@@ -3,6 +3,6 @@
 //两电流采样
 void offset(float* I_in);
 void current(float* I_out, float angle);
-void getPhaseCurrents();
+void getPhaseCurrents(void);
 
 #endif

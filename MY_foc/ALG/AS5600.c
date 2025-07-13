@@ -6,6 +6,7 @@
 #include <math.h>
 
 uint8_t Raw_num[2];
+float zero_electric_angle = 0;
 
 HAL_StatusTypeDef I2C_WaitUntilDeviceReady(I2C_HandleTypeDef *hi2c,uint16_t DevAddress,uint32_t Timeout){
     uint32_t tickstart = HAL_GetTick();                 //获取当前时间
@@ -52,8 +53,14 @@ float GetAngle_NoTrack(void)
 	HAL_I2C_Mem_Read(&hi2c1, AS5600_SLAVE_ADDRESS, addr_in, I2C_MEMADD_SIZE_8BIT, Raw_num, 2,100);
 	uint16_t value = (uint16_t)(Raw_num[0]<<8)|Raw_num[1];
 	Angle = (value * 360.0f)/4096.0f;//换算成角度
-//    Angle = Angle * 3.14 / 180;
+    Angle = Angle * 3.14f / 180;
 	return Angle;
+}
+
+int PP = 7, DIR = 1;
+float _electricalAngle() 
+    {
+  return _normalizeAngle((float)(DIR * PP) * GetAngle_NoTrack()-zero_electric_angle);
 }
 
 float full_rotations = 0.0;
@@ -83,7 +90,7 @@ float GetVelocity(void)
 	if(Vel_ts < Last_Vel_ts) dt = (Last_Vel_ts - Vel_ts)/9*1e-6f;
 	else dt = (0xFFFFFF - Vel_ts + Last_Vel_ts)/9*1e-6f;
 	
-	if(dt < 0.0001) dt = 10000;
+	if(dt < 0.0001f) dt = 10000;
 	
 	float Vel_Angle = GetAngle();
 	

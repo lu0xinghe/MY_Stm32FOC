@@ -15,5 +15,7 @@ extern int* j;
 
 // 函数声明
 void FOC_act(float Ud,float Uq,float T_update);
+float _normalizeAngle(float angle);
+void FOC_calibration_Eangle(void);
 
 #endif

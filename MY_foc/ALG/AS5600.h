@@ -8,5 +8,6 @@ void AS5600_init(void);
 float GetAngle_NoTrack(void);
 float GetAngle(void);
 float GetVelocity(void);
+float _electricalAngle(void); 
 
 #endif

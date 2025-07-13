@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "adc.h"
 #include "dma.h"
 #include "i2c.h"
 #include "tim.h"
@@ -26,13 +27,12 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <string.h>
 #include "MY_sys.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
+float Time=0;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -62,71 +62,10 @@ void SystemClock_Config(void);
 
 /* USER CODE END 0 */
 
-///**
-//  * @brief  The application entry point.
-//  * @retval int
-//  */
-//int main(void)
-//{
-
-//  /* USER CODE BEGIN 1 */
-
-//  /* USER CODE END 1 */
-
-//  /* MCU Configuration--------------------------------------------------------*/
-
-//  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-//  HAL_Init();
-
-//  /* USER CODE BEGIN Init */
-
-//  /* USER CODE END Init */
-
-//  /* Configure the system clock */
-//  SystemClock_Config();
-
-//  /* USER CODE BEGIN SysInit */
-
-//  /* USER CODE END SysInit */
-
-//  /* Initialize all configured peripherals */
-//  MX_GPIO_Init();
-//  MX_DMA_Init();
-//  MX_TIM1_Init();
-//  MX_USART1_UART_Init();
-//  MX_I2C1_Init();
-//  /* USER CODE BEGIN 2 */
-//	TIM1->PSC = 168;//VOFA上位机观测，开启
-//	TIM1->ARR = 1000;
-//	TIM1->CCR1 = 500;
-//	TIM1->CCR2 = 800;
-//	TIM1->CCR3 = 100;
-//	HAL_TIM_Base_Start(&htim1);
-//	HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_1);
-//	HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_2);
-//	HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_3);
-//	HAL_TIMEx_PWMN_Start(&htim1,TIM_CHANNEL_1);
-//	HAL_TIMEx_PWMN_Start(&htim1,TIM_CHANNEL_2);
-//	HAL_TIMEx_PWMN_Start(&htim1,TIM_CHANNEL_3);
-//	
-//  /* USER CODE END 2 */
-
-//  /* Infinite loop */
-//  /* USER CODE BEGIN WHILE */
-//  while (1)
-//  {
-//    /* USER CODE END WHILE */
-
-//    /* USER CODE BEGIN 3 */
-//      printf("OK\r\n");
-//      
-//  }
-//  /* USER CODE END 3 */
-//}
-
-
-
-
+/**
+  * @brief  The application entry point.
+  * @retval int
+  */
 int main(void)
 {
 
@@ -152,31 +91,43 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
-  MX_I2C1_Init();
   MX_DMA_Init();
+  MX_TIM1_Init();
   MX_USART1_UART_Init();
+  MX_I2C1_Init();
+  MX_ADC1_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+  TIM_PWM_Init();
   AS5600_init();
-
+  HAL_ADC_Start_DMA(&hadc1, (uint32_t *)ADCbuf, 3);
+  
+  FOC_calibration_Eangle();
+  offset(ADC_value);
+  int i=0;
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-    while(1) {
+  while(1) {
+      getPhaseCurrents();
+      FOC_act(0,3,_electricalAngle());
+      i++;
+      if(i==10){
+      printf("%f,%f,%f,%f,",zero_electric_angle,GetAngle(),ADC_value[1],ADC_value[2]);
+      printf("%d,%d,%d\r\n",TIM1->CCR1,TIM1->CCR2,TIM1->CCR3);
+      i=0;} 
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-        float A = GetAngle_NoTrack();
-        printf("%f\r\n",A);
-    }
+
+  }
   /* USER CODE END 3 */
 }
 
-
-
 /**
   * @brief System Clock Configuration
-  * @retval None
+  * @retval None                                                       0
   */
 void SystemClock_Config(void)
 {
@@ -220,7 +171,14 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    
+    if (htim == (&htim2))
+    {
+        Time+=0.001f;
+    }
+}
 /* USER CODE END 4 */
 
 /**
