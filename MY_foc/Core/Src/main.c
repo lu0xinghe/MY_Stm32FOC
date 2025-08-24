@@ -32,8 +32,9 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-float Time=0;
-float T;
+int i=0,flag=0;
+float T,Time=0,last_time;
+float I_DQ[2];
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -60,7 +61,7 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+void Serial_Send(float FloatNumber);
 /* USER CODE END 0 */
 
 /**
@@ -99,32 +100,28 @@ int main(void)
   MX_ADC1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  TIM_PWM_Init();
   AS5600_init();
   HAL_ADC_Start_DMA(&hadc1, (uint32_t *)ADCbuf, 3);
+  TIM_PWM_Init();
   
   FOC_calibration_Eangle();
   offset(ADC_value);
-  int i=0;
   
-  float last_time;
+  MX_TIM2_Init();
+  HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while(1) {       
-      
+  while(1) {  
+      float now_angle;
+      now_angle = _electricalAngle();
       T=Time - last_time;
-      last_time = Time;
-      getPhaseCurrents();
-      FOC_act(0,6, Time*6.28);     
-      i++;
-      if(i==1000){
-          printf("%f,",T);
-      printf("%f,%f,%f,%f,",GetVelocity(),GetAngle(),ADC_value[0],ADC_value[1]);
-      printf("%f,%d,%d\r\n",ADC_value[2],TIM1->CCR2,TIM1->CCR3);
-      i=0;} 
-      
+      last_time = Time; 
+
+      current(I_DQ,now_angle); 
+      FOC_act(0,1, now_angle);
+      Serial_Send(I_DQ[0]);         
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -184,7 +181,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     
     if (htim == (&htim2))
     {
-        Time+=0.0001f;
+        Time+=0.00001f;
     }
 }
 /* USER CODE END 4 */

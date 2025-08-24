@@ -18,6 +18,7 @@
 
 //FOC
 extern float T_vector[3];
+extern float COS_real,SIN_real;
 
 //angle
 extern float zero_electric_angle;//电角度校准值

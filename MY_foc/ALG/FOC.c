@@ -45,8 +45,8 @@ static void angle_update(float T_update)
 
 static void RevPAKE(float* U_in, float* U_out)
 {
-	U_out[0] = U_in[0] * cos(angle_act) - U_in[1] * sin(angle_act);
-	U_out[1] = U_in[0] * sin(angle_act) + U_in[1] * cos(angle_act);
+	U_out[0] = U_in[0] * COS_real - U_in[1] * SIN_real;
+	U_out[1] = U_in[0] * SIN_real + U_in[1] * COS_real;
 }
 
 static void sectors(float* U_in, int* judge)//Uab������

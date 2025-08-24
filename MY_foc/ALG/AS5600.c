@@ -7,9 +7,10 @@
 
 uint8_t Raw_num[2];
 float zero_electric_angle = 0;
+uint32_t tickstart=0;
 
 HAL_StatusTypeDef I2C_WaitUntilDeviceReady(I2C_HandleTypeDef *hi2c,uint16_t DevAddress,uint32_t Timeout){
-    uint32_t tickstart = HAL_GetTick();                 //获取当前时间
+    tickstart = HAL_GetTick();                 //获取当前时间
     while(HAL_GetTick()-tickstart <= Timeout){          //如果没有超时就一直尝试
         if(HAL_I2C_IsDeviceReady(&hi2c1, DevAddress,1, Timeout) == HAL_OK){   //如果准备好了就return
             return HAL_OK;
@@ -57,7 +58,7 @@ float GetAngle_NoTrack(void)
 	return Angle;
 }
 
-int PP = 7, DIR = 1;
+int PP = 7, DIR = -1;
 float _electricalAngle() 
     {
   return _normalizeAngle((float)(DIR * PP) * GetAngle_NoTrack()-zero_electric_angle);

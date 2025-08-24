@@ -17,6 +17,8 @@ float Iq_Ref, Id_Ref;
 float _shunt_resistor = 0.01;
 float amp_gain = 50;
 
+float COS_real,SIN_real;
+
 float volts_to_amps_ratio;
 float gain_a, gain_b, gain_c;
 
@@ -71,8 +73,10 @@ void CLARKE(float* I_in)
 
 void PARK(float angle)
 {
-	Id_Ref = I_a * cos(angle) + I_b * sin(angle);
-	Iq_Ref = -I_a * sin(angle) + I_b * cos(angle);
+    COS_real=cos(angle);
+    SIN_real=sin(angle);
+	Id_Ref = I_a * COS_real + I_b * SIN_real;
+	Iq_Ref = -I_a * SIN_real + I_b * COS_real;
 }
 
 
