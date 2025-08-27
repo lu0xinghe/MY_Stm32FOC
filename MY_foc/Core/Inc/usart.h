@@ -41,7 +41,7 @@ extern UART_HandleTypeDef huart1;
 void MX_USART1_UART_Init(void);
 
 /* USER CODE BEGIN Prototypes */
-void Serial_Send(float FloatNumber);
+void Serial_Send(float FloatNumber1,float FloatNumber2,float FloatNumber3);
 /* USER CODE END Prototypes */
 
 #ifdef __cplusplus

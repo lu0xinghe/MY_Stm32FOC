@@ -43,6 +43,9 @@ my_foc\current.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 my_foc\current.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 my_foc\current.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 my_foc\current.o: ..\ALG\AS5600.h
+my_foc\current.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
 my_foc\current.o: ../Core/Inc/adc.h
 my_foc\current.o: ..\ALG\FOC.h
 my_foc\current.o: ../Core/Inc/tim.h
+my_foc\current.o: ..\ALG\PID_control.h
+my_foc\current.o: ..\ALG\Lowpass_Filter.h

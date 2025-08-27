@@ -26,12 +26,12 @@ float _normalizeAngle(float angle) {
 
 void FOC_calibration_Eangle()
 {
-  FOC_act( 6, 0, 0);
-  setPwm(T_vector[0],T_vector[1],T_vector[2]);
+  FOC_act( 0, 6, _3PI_2);
+//  setPwm(T_vector[0],T_vector[1],T_vector[2]);
   HAL_Delay(1000);
   zero_electric_angle = _electricalAngle();
   FOC_act( 0, 0, 0);
-  setPwm(T_vector[0],T_vector[1],T_vector[2]);
+//  setPwm(T_vector[0],T_vector[1],T_vector[2]);
   printf("0电角度：");
   printf("%f\r\n",zero_electric_angle);
   HAL_Delay(1000);

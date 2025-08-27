@@ -35,6 +35,13 @@
 int i=0,flag=0;
 float T,Time=0,last_time;
 float I_DQ[2];
+
+mid_avg_filter_t I_filter={0};
+float E_now_angle,now_angle,Velocity;
+
+PID pid_V,pid_P;
+PID *p_v = &pid_V;
+PID *p_p = &pid_P;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -61,7 +68,7 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void Serial_Send(float FloatNumber);
+
 /* USER CODE END 0 */
 
 /**
@@ -104,24 +111,38 @@ int main(void)
   HAL_ADC_Start_DMA(&hadc1, (uint32_t *)ADCbuf, 3);
   TIM_PWM_Init();
   
-  FOC_calibration_Eangle();
+  //FOC_calibration_Eangle();
   offset(ADC_value);
   
   MX_TIM2_Init();
   HAL_TIM_Base_Start_IT(&htim2);
+  
+  PID_init(p_v,0.07,0.0005,0.01,0,10);
+  PID_init(p_p,0.8,0.005,0.1,150,12.56);
+  
+  HAL_Delay(1);
+  
+  float Kp = 0.01;
+  float motor_target = 50;
+  
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while(1) {  
-      float now_angle;
-      now_angle = _electricalAngle();
       T=Time - last_time;
       last_time = Time; 
 
-      current(I_DQ,now_angle); 
-      FOC_act(0,1, now_angle);
-      Serial_Send(I_DQ[0]);         
+      E_now_angle = _electricalAngle();
+      
+      current(I_DQ,E_now_angle); 
+      //FOC_act(0,PID_position_control(p_p,now_angle), E_now_angle);
+      FOC_act(0,PID_increment_control(p_v,Velocity), E_now_angle);
+      //FOC_act(0,1, E_now_angle);
+      //Serial_Send(ADC_value[0],ADC_value[1],ADC_value[2]);
+      //Serial_Send(moving_average_filter(Lowpassfilter(0.005,I_DQ[1],T)),0,0);
+     
+      //Serial_Send(moving_average_filter(I_DQ[1]),0,0);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -176,12 +197,20 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+int i_V=0;
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
     
     if (htim == (&htim2))
     {
         Time+=0.00001f;
+        i_V++;
+        if(i_V==100){
+        now_angle = GetAngle();
+        Velocity =  GetVelocity(0.001,now_angle);
+        Serial_Send(Velocity,0,0);    
+        i_V=0;
+      }
     }
 }
 /* USER CODE END 4 */

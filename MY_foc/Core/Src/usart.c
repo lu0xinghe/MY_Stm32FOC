@@ -151,15 +151,19 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* uartHandle)
 }
 
 /* USER CODE BEGIN 1 */
-void Serial_Send(float FloatNumber)
+void Serial_Send(float FloatNumber1,float FloatNumber2,float FloatNumber3)
 {
-    static char temp_buffer[32];//关键变量特别是DMA传输的变量不要使用局部变量！！！
+    static char temp_buffer1[128],temp_buffer2[128],temp_buffer3[128];//关键变量特别是DMA传输的变量不要使用局部变量！！！
     
     // 格式化浮点数
-    int len = snprintf(temp_buffer, sizeof(temp_buffer), "%.6f", FloatNumber); 
-    strcat(temp_buffer, "\r\n");
+    int len1 = snprintf(temp_buffer1, sizeof(temp_buffer1), "%.4f", FloatNumber1); 
+    int len2 = snprintf(temp_buffer2, sizeof(temp_buffer2), "%.6f", FloatNumber2);
+    int len3 = snprintf(temp_buffer3, sizeof(temp_buffer3), "%.6f", FloatNumber3);
+    strcat(temp_buffer1, ",");strcat(temp_buffer1,temp_buffer2);
+    strcat(temp_buffer1, ",");strcat(temp_buffer1,temp_buffer3);
+    strcat(temp_buffer1,"\r\n");
     // 发送数据
-    HAL_UART_Transmit_DMA(&huart1, (uint8_t*)temp_buffer, len+2);
+    HAL_UART_Transmit_DMA(&huart1, (uint8_t*)temp_buffer1, len1+1+len2+1+len3+2);
 
 }
 

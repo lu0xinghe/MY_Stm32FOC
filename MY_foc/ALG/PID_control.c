@@ -1,6 +1,8 @@
 #include <math.h>
 #include "PID_control.h"
 
+float Output_1 = 0,Output_2 = 0;
+
 float PID_init(PID* pid, float kp, float ki, float kd, float limit, float target)
 {
 	pid->Kp = kp;
@@ -14,8 +16,6 @@ float PID_init(PID* pid, float kp, float ki, float kd, float limit, float target
 
 float PID_increment_control(PID* pid, float actual)//increment����ʽPID
 {
-	static float Output_1 = 0;
-
 	pid->err[0] = pid->target - actual;
 
 	Output_1 += pid->Kp * (pid->err[0] - pid->err[1]) +
@@ -30,8 +30,6 @@ float PID_increment_control(PID* pid, float actual)//increment����ʽPID
 
 float PID_position_control(PID* pid, float actual)//positionλ��ʽPID
 {
-	static float Output_2 = 0;
-
 	pid->err[0] = pid->target - actual;
 	pid->inter += pid->err[0];
   if(pid->inter > pid->limit) pid->inter = pid->limit;

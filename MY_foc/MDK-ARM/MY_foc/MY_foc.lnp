@@ -35,6 +35,7 @@
 "my_foc\current.o"
 "my_foc\foc.o"
 "my_foc\pid_control.o"
+"my_foc\lowpass_filter.o"
 --library_type=microlib --strict --scatter "MY_foc\MY_foc.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers

@@ -6,8 +6,15 @@
 #include <math.h>
 
 uint8_t Raw_num[2];
-float zero_electric_angle = 0;
+float zero_electric_angle = 4.7;
 uint32_t tickstart=0;
+
+
+mid_avg_filter_t filter={0};
+float dataSrc;  //  采样数据
+float dataDest; //
+//dataSrc=...//更新采样数据
+//获取滤波数据
 
 HAL_StatusTypeDef I2C_WaitUntilDeviceReady(I2C_HandleTypeDef *hi2c,uint16_t DevAddress,uint32_t Timeout){
     tickstart = HAL_GetTick();                 //获取当前时间
@@ -54,7 +61,7 @@ float GetAngle_NoTrack(void)
 	HAL_I2C_Mem_Read(&hi2c1, AS5600_SLAVE_ADDRESS, addr_in, I2C_MEMADD_SIZE_8BIT, Raw_num, 2,100);
 	uint16_t value = (uint16_t)(Raw_num[0]<<8)|Raw_num[1];
 	Angle = (value * 360.0f)/4096.0f;//换算成角度
-    Angle = Angle * 3.14f / 180;
+    Angle = Angle * 3.1415926f / 180.0f;
 	return Angle;
 }
 
@@ -69,7 +76,6 @@ float Last_Angle = 0.0;
 float GetAngle(void)
 {
 	float D_Angle = 0.0;
-	float Angle = GetAngle_NoTrack();
 	D_Angle = Angle - Last_Angle;
 	
 	if( fabs(D_Angle) > (0.8f*2*PI) )
@@ -82,26 +88,66 @@ float GetAngle(void)
 	return (full_rotations * 2 * PI + Last_Angle);
 }
 
-float Last_Vel_ts = 0.0;
-float Vel_Last_Angle = 0.0;
-float GetVelocity(void)
+float Vel_Last_Angle = 0.0,Vel_Angle,dv;
+float GetVelocity(float dt,float now_angle)
 {
-	float dt = 0.0;
-	float Vel_ts = SysTick -> VAL;
-	if(Vel_ts < Last_Vel_ts) dt = (Last_Vel_ts - Vel_ts)/9*1e-6f;
-	else dt = (0xFFFFFF - Vel_ts + Last_Vel_ts)/9*1e-6f;
+	Vel_Angle = now_angle;
 	
-	if(dt < 0.0001f) dt = 10000;
-	
-	float Vel_Angle = GetAngle();
-	
-	float dv = Vel_Angle - Vel_Last_Angle;
+	dv = Vel_Angle - Vel_Last_Angle;
 
-	float velocity = (Vel_Angle - Vel_Last_Angle)/dt;
+	float velocity = dv/dt;
+    dataDest = moving_average_filter(velocity);
+    dataSrc = dataDest;
+    dataDest=Mid_avg_filter(&filter,dataSrc);
 
-	Last_Vel_ts = Vel_ts;
     Vel_Last_Angle = Vel_Angle;
-  
 	
-  return velocity;
+  return dataDest;
+}
+
+/*******************************************************************************
+ * @fn Mid_avg_filter
+ * @brief 实现中值滤波
+ * @param filter 滤波器
+ * @param data 最新数据
+ * @return 滤波后的结果
+ ******************************************************************************/
+float Mid_avg_filter(mid_avg_filter_t * const filter, const float data)
+{
+    float tem;
+    uint16_t i, j;
+    static mid_avg_filter_t f_tmp;  //临时副本，用于排序
+    //采用循环队列形式将最新数据入队
+    filter->dataBuf[filter->index] = data;
+    filter->index = (filter->index + 1) % MID_AVG_SIZE;
+
+    //采用冒泡法将滤波器内数据升序排序
+    f_tmp=*filter;
+    for (i = 0; i < MID_AVG_SIZE - 1; i ++) //MID_AVG_FILTER_SIZE-1不用与自己比较
+    {
+        uint16_t count = 0;
+
+        for (j = 0; j < MID_AVG_SIZE - 1 - i; j++)
+        {
+            if (f_tmp.dataBuf[j] > f_tmp.dataBuf[j + 1])
+            {
+                tem = f_tmp.dataBuf[j];
+                f_tmp.dataBuf[j] = f_tmp.dataBuf[j + 1];
+                f_tmp.dataBuf[j + 1] = tem;
+                count = 1;
+
+            }
+        }
+
+        if (count == 0)			//如果某一趟没有交换位置，则说明已经排好序，直接退出循环
+            break;
+    }
+
+    //取中值
+    if(MID_AVG_SIZE%2==0)//判断奇偶
+    {
+      return (f_tmp.dataBuf[MID_AVG_SIZE/2]+f_tmp.dataBuf[(MID_AVG_SIZE/2)-1])/2;
+    }
+    return f_tmp.dataBuf[(MID_AVG_SIZE-1)/2];
+    
 }

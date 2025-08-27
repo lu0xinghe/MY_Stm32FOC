@@ -10,6 +10,8 @@
 #include "FOC.h"
 #include "current.h" 
 #include "tim.h"
+#include "PID_control.h"
+#include "Lowpass_Filter.h"
 
 #define _constrain(amt, low, high) ((amt) < (low) ? (low) : ((amt) > (high) ? (high) : (amt)))
 #define _3PI_2 4.71238898038f

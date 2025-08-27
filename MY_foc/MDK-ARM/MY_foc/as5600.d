@@ -42,8 +42,11 @@ my_foc\as5600.o: ..\ALG\MY_sys.h
 my_foc\as5600.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 my_foc\as5600.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 my_foc\as5600.o: ..\ALG\AS5600.h
+my_foc\as5600.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
 my_foc\as5600.o: ../Core/Inc/adc.h
 my_foc\as5600.o: ..\ALG\FOC.h
 my_foc\as5600.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\math.h
 my_foc\as5600.o: ..\ALG\current.h
 my_foc\as5600.o: ../Core/Inc/tim.h
+my_foc\as5600.o: ..\ALG\PID_control.h
+my_foc\as5600.o: ..\ALG\Lowpass_Filter.h

@@ -945,6 +945,11 @@
               <FileType>5</FileType>
               <FilePath>..\ALG\MY_sys.h</FilePath>
             </File>
+            <File>
+              <FileName>Lowpass_Filter.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\ALG\Lowpass_Filter.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
